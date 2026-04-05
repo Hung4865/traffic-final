@@ -1,0 +1,5 @@
+Flask==3.0.0
+pymongo==4.5.0
+gunicorn==20.1.0
+minio==7.1.17
+PyJWT==2.8.0

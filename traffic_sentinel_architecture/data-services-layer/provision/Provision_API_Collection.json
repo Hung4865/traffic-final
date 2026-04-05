@@ -1,0 +1,90 @@
+{
+  "info": {
+    "_postman_id": "1b642f08-e425-4908-92d0-1eb762dc251a",
+    "name": "Traffic Sentinel Provisioning API",
+    "description": "API for provisioning operations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Provisioning",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n\t\"mac_address\": \"00:1a:2b:3c:4d:5e\",\n\t\"camera_name\": \"YourCameraNameHere\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5001/provisioning/register",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "provisioning",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Toggle Provisioning Status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5001/provisioning/00:1a:2b:3c:4d:5e",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "provisioning",
+            "00:1a:2b:3c:4d:5e"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Provisioning",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5001/provisioning/00:1a:2b:3c:4d:5e",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5001",
+          "path": [
+            "provisioning",
+            "00:1a:2b:3c:4d:5e"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "protocolProfileBehavior": {}
+}

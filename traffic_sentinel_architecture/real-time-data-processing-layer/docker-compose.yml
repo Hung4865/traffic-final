@@ -1,0 +1,99 @@
+services:
+  jobmanager:
+    build:
+      context: .
+      dockerfile: jobmanager/Dockerfile
+    container_name: flink-jobmanager
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      KAFKA_OUTPUT_TOPIC: ${KAFKA_OUTPUT_TOPIC}
+      KAFKA_METRICS_TOPIC: ${KAFKA_OUTPUT_TOPIC}
+      FLINK_GROUP_ID: ${FLINK_GROUP_ID}
+      TIMESCALEDB_URL: ${TIMESCALEDB_URL}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        parallelism.default: 1
+        jobmanager.memory.process.size: 1024m
+        taskmanager.numberOfTaskSlots: 1
+    volumes:
+      - ./flink_processor.py:/opt/flink/flink_processor.py
+      - ./schema_timescaledb.sql:/opt/flink/schema_timescaledb.sql
+    mem_limit: 1200m
+    cpus: 1.50
+    networks:
+      - smart-highway-net
+
+  taskmanager:
+    build:
+      context: .
+      dockerfile: jobmanager/Dockerfile
+    container_name: flink-taskmanager
+    depends_on:
+      - jobmanager
+    command: taskmanager
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      KAFKA_OUTPUT_TOPIC: ${KAFKA_OUTPUT_TOPIC}
+      KAFKA_METRICS_TOPIC: ${KAFKA_OUTPUT_TOPIC}
+      FLINK_GROUP_ID: ${FLINK_GROUP_ID}
+      TIMESCALEDB_URL: ${TIMESCALEDB_URL}
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        parallelism.default: 1
+        taskmanager.numberOfTaskSlots: 1
+        taskmanager.memory.process.size: 1024m
+    mem_limit: 1400m
+    cpus: 2.00
+    networks:
+      - smart-highway-net
+
+  frame-processor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: frame-processor
+    depends_on:
+      - jobmanager
+    env_file:
+      - ./.env
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      KAFKA_INPUT_TOPIC: ${KAFKA_INPUT_TOPIC}
+      KAFKA_OUTPUT_TOPIC: ${KAFKA_OUTPUT_TOPIC}
+      KAFKA_GROUP_ID: ${KAFKA_GROUP_ID}
+      LOG_LEVEL: ${LOG_LEVEL}
+
+      YOLO_MODEL_PATH: /opt/models/best.pt
+      YOLO_ENABLE_CLASSIFIERS: "false"
+      YOLO_IMGSZ: "1280"
+      YOLO_CONF: "0.10"
+      YOLO_IOU: "0.50"
+      YOLO_MAX_DET: "700"
+
+      DIRECTION_WINDOW: "8"
+      MIN_DIRECTION_MOTION_PIXELS: "18.0"
+      WRONG_DIRECTION_ANGLE_THRESHOLD_DEG: "110.0"
+      WRONG_DIRECTION_PERSIST_FRAMES: "3"
+      STALE_TRACK_FRAMES: "150"
+
+      PUBLISH_ANNOTATED_FRAME: "false"
+      PUBLISH_ORIGINAL_FRAME: "false"
+    volumes:
+      - ./VehicleDetectionTracker/best.pt:/opt/models/best.pt:ro
+    mem_limit: 1600m
+    cpus: 2.00
+    ports:
+      - "8090:8090"
+    networks:
+      - smart-highway-net
+
+networks:
+  smart-highway-net:
+    external: true

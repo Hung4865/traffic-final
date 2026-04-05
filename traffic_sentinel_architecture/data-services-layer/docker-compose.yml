@@ -1,0 +1,64 @@
+services:
+  fog_service:
+    build:
+      context: .
+      dockerfile: fog/Dockerfile
+    container_name: fog-service
+    env_file:
+      - ./.env
+    ports:
+      - "5000:5000"
+    networks:
+      - traffic-sentinel-net
+
+  provision_service:
+    build:
+      context: .
+      dockerfile: provision/Dockerfile
+    container_name: provision-service
+    env_file:
+      - ./.env
+    ports:
+      - "5001:5000"
+    networks:
+      - traffic-sentinel-net
+
+  cameras_service:
+    build:
+      context: .
+      dockerfile: cameras/Dockerfile
+    container_name: cameras-service
+    env_file:
+      - ./.env
+    ports:
+      - "5002:5000"
+    networks:
+      - traffic-sentinel-net
+
+  users_service:
+    build:
+      context: .
+      dockerfile: users/Dockerfile
+    container_name: users-service
+    env_file:
+      - ./.env
+    ports:
+      - "5003:5000"
+    networks:
+      - traffic-sentinel-net
+
+  stream_service:
+    build:
+      context: .
+      dockerfile: stream/Dockerfile
+    container_name: stream-service
+    env_file:
+      - ./.env
+    ports:
+      - "5004:5000"
+    networks:
+      - traffic-sentinel-net
+
+networks:
+  traffic-sentinel-net:
+    external: true
