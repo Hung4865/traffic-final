@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Implementation-Title: Flink : Connectors : Kafka
+Implementation-Version: 1.17.1
+Archiver-Version: Plexus Archiver
+Built-By: guoweijie
+Specification-Vendor: The Apache Software Foundation
+Specification-Title: Flink : Connectors : Kafka
+Implementation-Vendor-Id: org.apache.flink
+Created-By: Apache Maven 3.2.5
+Build-Jdk: 1.8.0_291
+Specification-Version: 1.17.1
+Implementation-Vendor: The Apache Software Foundation
+
