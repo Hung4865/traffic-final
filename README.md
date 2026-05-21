@@ -10,8 +10,22 @@ A real-time data engineering pipeline for wrong-way vehicle detection.
 
 ![YOLOv8 Detection](image.png)
 
-The system uses vector mathematics to efficiently detect wrong-way driving with minimal computational overhead:Coordinate Extraction: The object tracker captures the vehicle's bounding box center at two consecutive timeframes, $t_1$ at $A(x_1, y_1)$ and $t_2$ at $B(x_2, y_2)$.Movement Vector: We calculate the vehicle's actual movement vector $\vec{v}=(x_2-x_1,y_2-y_1)$.Reference Vector: Each road lane has a predefined reference vector $\vec{r}=(x_r,y_r)$ representing the valid traffic flow direction.Angle Calculation: The algorithm calculates the angle $\theta$ between the movement vector and the reference vector using the dot product formula:$$\cos(\theta)=\frac{\vec{v}\cdot\vec{r}}{|\vec{v}||\vec{r}|}$$Violation Classification: Based on the calculated angle $\theta$:If the angle is close to 0°, the vehicle is moving in the correct direction.If the angle exceeds a predefined threshold (typically greater than 90° and approaching 180°), the system immediately triggers a wrong-way violation alert.
 
+Algorithm
+
+The system uses a straightforward vector-based approach to efficiently detect wrong-way driving without heavy computational overhead:
+
+Tracking Movement: The object tracker continuously monitors a vehicle's position across consecutive frames to determine its actual direction of travel.
+
+Reference Direction: Each lane on the road is configured with a predefined direction representing the legal flow of traffic.
+
+Direction Comparison: The algorithm continuously compares the vehicle's actual movement direction against the road's valid direction by calculating the angle between them.
+
+Violation Trigger: * If the vehicle's direction roughly aligns with the reference direction, it is traveling safely.
+
+If the vehicle's movement significantly opposes the correct direction (e.g., driving backward or making an illegal U-turn), the system instantly flags it as a wrong-way violation.
+
+This lightweight logical approach is perfectly optimized for the Apache Flink processing layer, ensuring ultra-low latency for the real-time streaming pipeline.
 ## Tech Stack
 
 * **Ingestion:** MQTT, Apache NiFi
