@@ -20,9 +20,12 @@ A real-time data engineering pipeline for wrong-way vehicle detection.
 
 ## Data Flow
 
-1. Edge devices send raw camera feeds via MQTT to Apache NiFi.
-2. Apache NiFi routes the payloads into Kafka to decouple ingestion.
-3. YOLOv8 operates centrally to detect vehicles in real-time.
-4. Apache Flink executes stateful stream processing on detected events.
-5. TimescaleDB persists time-series metrics, while MinIO archives image evidence.
-6. Grafana visualizes live traffic metrics and triggers violation alerts.
+Fog Stream Processing Layer: At the Fog Stream Processing Layer, raw data is continuously acquired from cameras, Raspberry Pi devices, and other edge components. This layer captures the initial visual feeds and immediately pushes the payloads into an MQTT transmission stream for downstream ingestion.
+
+Data Orchestration Layer: The Data Orchestration Layer utilizes Mosquitto, Apache NiFi, and Apache Kafka to manage the massive data flow. These technologies work seamlessly together to reliably ingest, validate, orchestrate, and distribute the high-throughput event payloads across the architecture.
+
+Real-time Data Processing Layer: Within the Real-time Data Processing Layer, YOLO and Apache Flink are deployed to consume the orchestrated data. This layer executes centralized computer vision tasks to detect vehicles and applies stateful stream processing to generate actionable traffic metrics for continuous monitoring.
+
+Data Storage Layer: The Data Storage Layer is purposefully designed to handle different data modalities efficiently. TimescaleDB is implemented to persist structured time-series data such as traffic metrics, while MinIO serves as a scalable object store to securely archive unstructured image evidence.
+
+Data Visualization Layer: Finally, the Data Visualization Layer employs Grafana to provide comprehensive operational oversight. By continuously querying the storage engines, this layer renders intuitive monitoring dashboards that display live traffic conditions and metrics in real-time.
